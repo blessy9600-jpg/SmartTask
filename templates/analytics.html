@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h2>Productivity Analytics</h2>
+    <p class="muted">Understand your habits with weekly and monthly reports.</p>
+  </div>
+  <div class="page-actions">
+    <div class="segmented seg-tabs" id="rangeTabs" role="tablist" aria-label="Report range">
+      <button type="button" data-range="week" class="active">Weekly</button>
+      <button type="button" data-range="month">Monthly</button>
+    </div>
+    <button class="btn btn-soft" type="button" id="reportCsvBtn"><i class="fa-solid fa-file-csv"></i> <span class="btn-text">Report CSV</span></button>
+    <button class="btn btn-soft" type="button" id="reportPrintBtn"><i class="fa-solid fa-print"></i> <span class="btn-text">Print</span></button>
+  </div>
+</section>
+
+<section class="stat-grid" id="anStats">
+  <div class="skeleton stat"></div><div class="skeleton stat"></div><div class="skeleton stat"></div>
+  <div class="skeleton stat"></div><div class="skeleton stat"></div><div class="skeleton stat"></div>
+</section>
+
+<section class="grid-12">
+  <div class="card col-8">
+    <div class="card-head"><div><h3 id="anDailyTitle">Tasks completed per day</h3><p class="muted small" id="anPeriod"></p></div></div>
+    <div class="chart-box"><canvas id="anDaily" role="img" aria-label="Tasks completed per day"></canvas></div>
+  </div>
+  <div class="card col-4">
+    <div class="card-head"><div><h3>Task status</h3><p class="muted small">All current tasks</p></div></div>
+    <div class="chart-box short"><canvas id="anStatus" role="img" aria-label="Task status chart"></canvas></div>
+  </div>
+</section>
+
+<section class="grid-12">
+  <div class="card col-6">
+    <div class="card-head"><div><h3>Focus time</h3><p class="muted small">Minutes of Pomodoro focus per day</p></div></div>
+    <div class="chart-box short"><canvas id="anFocus" role="img" aria-label="Focus minutes per day"></canvas></div>
+  </div>
+  <div class="card col-6">
+    <div class="card-head"><div><h3>Most productive weekdays</h3><p class="muted small">Tasks completed by day of the week (all time)</p></div></div>
+    <div class="chart-box short"><canvas id="anWeekday" role="img" aria-label="Tasks completed by weekday"></canvas></div>
+  </div>
+</section>
+
+<section class="grid-12">
+  <div class="card col-7">
+    <div class="card-head"><div><h3>Tasks by category</h3><p class="muted small">Completed vs. pending</p></div></div>
+    <div class="chart-box short"><canvas id="anCategory" role="img" aria-label="Tasks by category"></canvas></div>
+  </div>
+  <div class="card col-5">
+    <div class="card-head"><div><h3>Pending by priority</h3><p class="muted small">What still needs your attention</p></div></div>
+    <div class="chart-box short"><canvas id="anPriority" role="img" aria-label="Pending tasks by priority"></canvas></div>
+  </div>
+</section>
+
+<section class="card report-card" id="reportCard">
+  <div class="card-head">
+    <div><h3 id="reportTitle">Weekly report</h3><p class="muted small" id="reportPeriod"></p></div>
+  </div>
+  <ul class="insights" id="reportInsights"></ul>
+  <div class="table-wrap">
+    <table class="table" id="reportTable">
+      <thead><tr><th>Date</th><th>Day</th><th class="num">Tasks completed</th><th class="num">Focus (min)</th><th class="num">Sessions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

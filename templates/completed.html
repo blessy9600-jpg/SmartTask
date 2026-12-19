@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h2>Completed Tasks</h2>
+    <p class="muted">Look back at everything you have finished. Tick a task again to re-open it.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-danger-soft" type="button" id="clearCompletedBtn"><i class="fa-solid fa-broom"></i> Clear all completed</button>
+  </div>
+</section>
+
+<section class="task-page" id="taskPage"
+         data-view="completed"
+         data-filters="search,priority,category,sort"
+         data-group="completed"
+         data-default-sort="completed_new"
+         data-empty-icon="fa-circle-check"
+         data-empty-title="No completed tasks yet"
+         data-empty-text="Finished tasks will show up here."></section>
+{% endblock %}

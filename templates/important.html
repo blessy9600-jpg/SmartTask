@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h2>Important Tasks</h2>
+    <p class="muted">Tasks you starred. Tap the <i class="fa-regular fa-star"></i> on any task to add it here.</p>
+  </div>
+</section>
+
+<section class="task-page" id="taskPage"
+         data-view="important"
+         data-filters="search,status,priority,category,sort"
+         data-default-status="pending"
+         data-quick='{"is_starred": true}'
+         data-empty-icon="fa-star"
+         data-empty-title="No important tasks"
+         data-empty-text="Star a task to keep it handy here."></section>
+{% endblock %}

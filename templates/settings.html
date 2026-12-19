@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h2>Settings</h2>
+    <p class="muted">Make SmartTask work the way you like.</p>
+  </div>
+</section>
+
+<div class="settings-layout">
+  <nav class="settings-nav card" id="settingsNav" aria-label="Settings sections">
+    <a href="#profile" class="active"><i class="fa-solid fa-user"></i> Profile</a>
+    <a href="#appearance"><i class="fa-solid fa-palette"></i> Appearance</a>
+    <a href="#productivity"><i class="fa-solid fa-bullseye"></i> Productivity</a>
+    <a href="#reminders"><i class="fa-solid fa-bell"></i> Reminders</a>
+    <a href="#categories"><i class="fa-solid fa-folder-tree"></i> Categories</a>
+    <a href="#data"><i class="fa-solid fa-database"></i> Data &amp; backup</a>
+  </nav>
+
+  <div class="settings-sections">
+    <!-- Profile -->
+    <section class="card" id="profile">
+      <div class="card-head"><div><h3>Profile</h3><p class="muted small">How SmartTask greets you.</p></div></div>
+      <form id="profileForm" novalidate>
+        <div class="grid-2">
+          <div class="field"><label for="pfName">Your name</label><input id="pfName" name="user_name" maxlength="40" autocomplete="name"><div class="field-error" data-error="user_name"></div></div>
+          <div class="field"><label for="pfEmail">Email (optional)</label><input id="pfEmail" name="user_email" type="email" maxlength="100" autocomplete="email"><div class="field-error" data-error="user_email"></div></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save profile</button></div>
+      </form>
+    </section>
+
+    <!-- Appearance -->
+    <section class="card" id="appearance">
+      <div class="card-head"><div><h3>Appearance</h3><p class="muted small">Theme, colours and calendar preferences. Changes apply instantly.</p></div></div>
+      <div class="field">
+        <label>Theme</label>
+        <div class="segmented" id="themeSeg" role="radiogroup" aria-label="Theme">
+          <label class="seg"><input type="radio" name="theme" value="light"><span><i class="fa-solid fa-sun"></i> Light</span></label>
+          <label class="seg"><input type="radio" name="theme" value="dark"><span><i class="fa-solid fa-moon"></i> Dark</span></label>
+          <label class="seg"><input type="radio" name="theme" value="system"><span><i class="fa-solid fa-desktop"></i> System</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Colour theme</label>
+        <div class="swatches" id="accentSwatches" role="radiogroup" aria-label="Colour theme">
+          {% for a, label in [('indigo','Indigo'),('violet','Violet'),('blue','Ocean'),('emerald','Emerald'),('rose','Rose'),('amber','Sunset')] %}
+          <button type="button" class="swatch swatch-{{ a }}" data-accent="{{ a }}" title="{{ label }}" aria-label="{{ label }}"><i class="fa-solid fa-check"></i></button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="field narrow">
+        <label for="apWeek">Week starts on</label>
+        <select id="apWeek"><option value="monday">Monday</option><option value="sunday">Sunday</option></select>
+      </div>
+    </section>
+
+    <!-- Productivity -->
+    <section class="card" id="productivity">
+      <div class="card-head"><div><h3>Productivity</h3><p class="muted small">Daily goal and Pomodoro timer lengths.</p></div></div>
+      <form id="prodForm" novalidate>
+        <div class="grid-3">
+          <div class="field"><label for="prGoal">Daily goal (tasks)</label><input id="prGoal" name="daily_goal" type="number" min="1" max="50"><div class="field-error" data-error="daily_goal"></div></div>
+          <div class="field"><label for="prFocus">Focus session (min)</label><input id="prFocus" name="focus_minutes" type="number" min="1" max="180"><div class="field-error" data-error="focus_minutes"></div></div>
+          <div class="field"><label for="prShort">Short break (min)</label><input id="prShort" name="short_break_minutes" type="number" min="1" max="60"><div class="field-error" data-error="short_break_minutes"></div></div>
+          <div class="field"><label for="prLong">Long break (min)</label><input id="prLong" name="long_break_minutes" type="number" min="1" max="90"><div class="field-error" data-error="long_break_minutes"></div></div>
+          <div class="field"><label for="prEvery">Long break after (sessions)</label><input id="prEvery" name="long_break_every" type="number" min="2" max="10"><div class="field-error" data-error="long_break_every"></div></div>
+        </div>
+        <div class="switch-row"><div><b>Auto-start breaks</b><p class="muted small">Start the break timer automatically after a focus session.</p></div>
+          <label class="switch"><input type="checkbox" name="auto_start_breaks"><span class="slider"></span></label></div>
+        <div class="switch-row"><div><b>Play a sound</b><p class="muted small">Play a short chime when a timer ends.</p></div>
+          <label class="switch"><input type="checkbox" name="sound_enabled"><span class="slider"></span></label></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save productivity settings</button></div>
+      </form>
+    </section>
+
+    <!-- Reminders -->
+    <section class="card" id="reminders">
+      <div class="card-head"><div><h3>Reminders</h3><p class="muted small">Get nudged before tasks are due. Reminders work while SmartTask is open in a browser tab.</p></div></div>
+      <form id="remForm" novalidate>
+        <div class="switch-row"><div><b>Enable reminders</b><p class="muted small">Show a message when a task is about to be due.</p></div>
+          <label class="switch"><input type="checkbox" name="enabled"><span class="slider"></span></label></div>
+        <div class="field narrow">
+          <label for="rmBefore">Remind me before the due time</label>
+          <select id="rmBefore" name="remind_before">
+            <option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option>
+            <option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option>
+            <option value="1440">1 day</option>
+          </select>
+          <div class="field-error" data-error="remind_before"></div>
+        </div>
+        <div class="switch-row"><div><b>Overdue notifications</b><p class="muted small">Alert me when tasks pass their due time.</p></div>
+          <label class="switch"><input type="checkbox" name="overdue_alerts"><span class="slider"></span></label></div>
+        <div class="switch-row"><div><b>Daily task summary</b><p class="muted small">A once-a-day overview of what is due today.</p></div>
+          <label class="switch"><input type="checkbox" name="daily_summary"><span class="slider"></span></label></div>
+        <div class="field narrow">
+          <label for="rmTime">Daily summary time</label>
+          <input id="rmTime" name="summary_time" type="time">
+          <div class="field-error" data-error="summary_time"></div>
+        </div>
+        <div class="switch-row"><div><b>Browser notifications</b><p class="muted small" id="notifStatus">Show system notifications (your browser will ask for permission).</p></div>
+          <label class="switch"><input type="checkbox" name="browser_notifications"><span class="slider"></span></label></div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save reminder settings</button>
+          <button class="btn btn-soft" type="button" id="testNotifBtn"><i class="fa-regular fa-bell"></i> Send test notification</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Categories -->
+    <section class="card" id="categories">
+      <div class="card-head">
+        <div><h3>Categories</h3><p class="muted small">Organise your tasks. Default categories are locked; create your own below.</p></div>
+        <button class="btn btn-primary btn-sm" type="button" id="catAddBtn"><i class="fa-solid fa-plus"></i> New category</button>
+      </div>
+      <div id="catList" class="cat-list"></div>
+    </section>
+
+    <!-- Data -->
+    <section class="card" id="data">
+      <div class="card-head"><div><h3>Data &amp; backup</h3><p class="muted small">Your data is stored locally in <code>database/smarttask.db</code>.</p></div></div>
+      <div class="data-grid">
+        <div class="data-item">
+          <div class="data-ico"><i class="fa-solid fa-file-csv"></i></div>
+          <div><b>Export tasks to CSV</b><p class="muted small">Open your tasks in Excel or Google Sheets.</p></div>
+          <a class="btn btn-soft btn-sm" href="/api/export/csv" id="exportCsvBtn" download><i class="fa-solid fa-download"></i> Export</a>
+        </div>
+        <div class="data-item">
+          <div class="data-ico"><i class="fa-solid fa-box-archive"></i></div>
+          <div><b>Download a backup</b><p class="muted small">Everything (tasks, categories, settings, history) as one JSON file.</p></div>
+          <a class="btn btn-soft btn-sm" href="/api/backup" id="backupBtn" download><i class="fa-solid fa-download"></i> Backup</a>
+        </div>
+        <div class="data-item">
+          <div class="data-ico"><i class="fa-solid fa-upload"></i></div>
+          <div><b>Restore from backup</b><p class="muted small">Replaces all current data with the backup file.</p>
+            <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+            <span class="file-name small muted" id="restoreName"></span></div>
+          <button class="btn btn-soft btn-sm" type="button" id="restoreBtn"><i class="fa-solid fa-folder-open"></i> Choose file</button>
+        </div>
+        <div class="data-item">
+          <div class="data-ico"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div><b>Add sample tasks</b><p class="muted small">Fill the app with example tasks to explore.</p></div>
+          <button class="btn btn-soft btn-sm" type="button" id="sampleBtn"><i class="fa-solid fa-plus"></i> Add samples</button>
+        </div>
+        <div class="data-item danger">
+          <div class="data-ico"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div><b>Delete all tasks</b><p class="muted small">Removes every task, tag and history entry permanently.</p></div>
+          <button class="btn btn-danger-soft btn-sm" type="button" id="clearAllBtn"><i class="fa-solid fa-trash"></i> Delete all</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Category modal -->
+<div class="modal" id="catModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <form id="catForm" novalidate>
+      <div class="modal-head"><h2 id="catModalTitle">New category</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <div class="form-error" id="catFormError" hidden></div>
+        <div class="field"><label for="catName">Name</label><input id="catName" name="name" maxlength="30" placeholder="e.g. Travel" autocomplete="off"><div class="field-error" data-error="name"></div></div>
+        <div class="field"><label>Colour</label>
+          <div class="color-row">
+            <input type="color" id="catColor" name="color" value="#6366f1" aria-label="Pick a colour">
+            <div class="swatches small" id="catPresets"></div>
+          </div>
+          <div class="field-error" data-error="color"></div></div>
+        <div class="field"><label>Icon</label><div class="icon-grid" id="catIcons"></div><div class="field-error" data-error="icon"></div></div>
+      </div>
+      <div class="modal-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> <span id="catSaveText">Create</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

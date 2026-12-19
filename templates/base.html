@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="{{ prefs.accent }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · SmartTask</title>
+  <meta name="description" content="SmartTask - your personal productivity manager">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236366f1'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    /* Apply the saved theme before the page paints (prevents a white flash in dark mode). */
+    (function () {
+      var t = "{{ prefs.theme }}";
+      if (t === "system") { t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{{ page }}">
+
+{% macro nav_item(endpoint, icon, label, key, count_key=None) -%}
+  <a href="{{ url_for(endpoint) }}" class="nav-item{{ ' active' if page == key else '' }}">
+    <i class="fa-solid {{ icon }}"></i><span>{{ label }}</span>
+    {%- if count_key %}<span class="nav-count{{ ' danger' if count_key == 'overdue' else '' }}" data-count="{{ count_key }}"{{ ' hidden' if not counts[count_key] else '' }}>{{ counts[count_key] }}</span>{% endif %}
+  </a>
+{%- endmacro %}
+
+<div class="app">
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('page_dashboard') }}">
+      <span class="brand-mark"><i class="fa-solid fa-check-double"></i></span>
+      <span class="brand-name">Smart<b>Task</b></span>
+    </a>
+
+    <nav class="nav">
+      <div class="nav-label">Menu</div>
+      {{ nav_item('page_dashboard', 'fa-table-columns', 'Dashboard', 'dashboard') }}
+      {{ nav_item('page_tasks', 'fa-list-check', 'My Tasks', 'tasks', 'tasks') }}
+      {{ nav_item('page_myday', 'fa-sun', 'My Day', 'myday', 'myday') }}
+      {{ nav_item('page_upcoming', 'fa-clock', 'Upcoming', 'upcoming', 'upcoming') }}
+      {{ nav_item('page_calendar', 'fa-calendar-days', 'Calendar', 'calendar') }}
+      {{ nav_item('page_important', 'fa-star', 'Important', 'important', 'important') }}
+      {{ nav_item('page_completed', 'fa-circle-check', 'Completed', 'completed') }}
+      {{ nav_item('page_analytics', 'fa-chart-line', 'Analytics', 'analytics') }}
+
+      <div class="nav-label">Categories</div>
+      <div id="sidebarCategories">
+        {% for c in categories %}
+        <a class="nav-item cat-link" href="{{ url_for('page_tasks') }}?category={{ c.id }}">
+          <span class="cat-dot" style="--c: {{ c.color }}"></span><span>{{ c.name }}</span>
+          <span class="nav-count muted-count" data-cat-count="{{ c.id }}"{{ ' hidden' if not c.pending_count else '' }}>{{ c.pending_count }}</span>
+        </a>
+        {% endfor %}
+      </div>
+
+      <div class="nav-label">More</div>
+      {{ nav_item('page_trash', 'fa-trash-can', 'Recently Deleted', 'trash', 'trash') }}
+      {{ nav_item('page_settings', 'fa-gear', 'Settings', 'settings') }}
+    </nav>
+
+    <a class="user-card" href="{{ url_for('page_settings') }}" title="Profile settings">
+      <span class="avatar" id="userAvatar">{{ (prefs.user_name or 'G')[0]|upper }}</span>
+      <span class="user-meta">
+        <b id="userName">{{ prefs.user_name }}</b>
+        <small>{{ prefs.user_email or 'Edit your profile' }}</small>
+      </span>
+    </a>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- ================= Main ================= -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" type="button"><i class="fa-solid fa-bars"></i></button>
+      <h1 class="page-title">{{ title }}</h1>
+
+      <form class="global-search" id="globalSearch" role="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" id="globalSearchInput" placeholder="Search tasks…  ( / )" aria-label="Search tasks" maxlength="100">
+      </form>
+
+      <div class="topbar-actions">
+        <button class="timer-pill" id="timerPill" type="button" hidden title="Open focus timer">
+          <i class="fa-solid fa-stopwatch"></i><span id="timerPillText">25:00</span>
+        </button>
+        <button class="icon-btn" id="focusBtn" type="button" title="Focus timer (F)" aria-label="Open focus timer"><i class="fa-solid fa-stopwatch"></i></button>
+        <div class="dropdown" id="bellWrap">
+          <button class="icon-btn" id="bellBtn" type="button" title="Reminders" aria-label="Reminders" aria-expanded="false">
+            <i class="fa-regular fa-bell"></i><span class="bell-badge" id="bellBadge" hidden>0</span>
+          </button>
+          <div class="dropdown-panel" id="bellPanel" hidden>
+            <div class="dropdown-head"><b>Reminders</b><a href="{{ url_for('page_settings') }}#reminders">Settings</a></div>
+            <div id="bellList" class="bell-list"><p class="muted pad">Loading…</p></div>
+            <div class="dropdown-foot" id="bellFoot" hidden></div>
+          </div>
+        </div>
+        <button class="icon-btn" id="themeBtn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+        <button class="btn btn-primary" type="button" data-action="new-task"><i class="fa-solid fa-plus"></i><span class="btn-text">New Task</span></button>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- ================= Task modal (create / edit) ================= -->
+<div class="modal" id="taskModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <form id="taskForm" novalidate>
+      <div class="modal-head">
+        <h2 id="taskModalTitle">New Task</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-error" id="taskFormError" hidden></div>
+
+        <div class="field">
+          <label for="tfTitle">Title <span class="req">*</span></label>
+          <input id="tfTitle" name="title" type="text" maxlength="120" placeholder="What needs to be done?" autocomplete="off">
+          <div class="field-error" data-error="title"></div>
+        </div>
+
+        <div class="field">
+          <label for="tfDesc">Description</label>
+          <textarea id="tfDesc" name="description" rows="2" maxlength="2000" placeholder="Add more details (optional)"></textarea>
+          <div class="field-error" data-error="description"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="tfDate">Due date</label>
+            <input id="tfDate" name="due_date" type="date">
+            <div class="field-error" data-error="due_date"></div>
+          </div>
+          <div class="field">
+            <label for="tfTime">Due time</label>
+            <input id="tfTime" name="due_time" type="time">
+            <div class="field-error" data-error="due_time"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Priority</label>
+            <div class="segmented" id="tfPriority" role="radiogroup" aria-label="Priority">
+              <label class="seg seg-high"><input type="radio" name="priority" value="high"><span><i class="fa-solid fa-flag"></i> High</span></label>
+              <label class="seg seg-medium"><input type="radio" name="priority" value="medium" checked><span><i class="fa-solid fa-flag"></i> Medium</span></label>
+              <label class="seg seg-low"><input type="radio" name="priority" value="low"><span><i class="fa-solid fa-flag"></i> Low</span></label>
+            </div>
+            <div class="field-error" data-error="priority"></div>
+          </div>
+          <div class="field">
+            <label for="tfCategory">Category</label>
+            <select id="tfCategory" name="category_id"></select>
+            <div class="field-error" data-error="category_id"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="tfRecurrence">Repeat</label>
+            <select id="tfRecurrence" name="recurrence">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Every day</option>
+              <option value="weekdays">Every weekday (Mon–Fri)</option>
+              <option value="weekly">Every week</option>
+              <option value="monthly">Every month</option>
+            </select>
+            <div class="field-error" data-error="recurrence"></div>
+          </div>
+          <div class="field">
+            <label for="tfTagInput">Tags</label>
+            <div class="chip-input" id="tfTags">
+              <span class="chips"></span>
+              <input id="tfTagInput" type="text" maxlength="30" placeholder="Type a tag, press Enter" list="tagSuggestions" autocomplete="off">
+            </div>
+            <div class="field-error" data-error="tags"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tfSubInput">Subtasks</label>
+          <div class="subtask-editor" id="tfSubtasks">
+            <ul class="sub-list"></ul>
+            <div class="sub-add">
+              <input id="tfSubInput" type="text" maxlength="120" placeholder="Add a subtask and press Enter" autocomplete="off">
+              <button type="button" class="btn btn-soft btn-sm" id="tfSubAdd"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
+          </div>
+          <div class="field-error" data-error="subtasks"></div>
+        </div>
+
+        <div class="field">
+          <label for="tfNotes">Notes</label>
+          <textarea id="tfNotes" name="notes" rows="3" maxlength="5000" placeholder="Private notes, links, reminders…"></textarea>
+          <div class="field-error" data-error="notes"></div>
+        </div>
+
+        <div class="toggles">
+          <label class="check"><input type="checkbox" name="is_starred"><span><i class="fa-solid fa-star"></i> Mark as important</span></label>
+          <label class="check"><input type="checkbox" name="in_my_day"><span><i class="fa-solid fa-sun"></i> Add to My Day</span></label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger-soft" id="taskDeleteBtn" hidden><i class="fa-solid fa-trash"></i> Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="taskSaveBtn"><i class="fa-solid fa-check"></i> <span>Save Task</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+<datalist id="tagSuggestions"></datalist>
+
+<!-- ================= Confirm dialog ================= -->
+<div class="modal" id="confirmModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-body confirm-body">
+      <div class="confirm-icon" id="confirmIcon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h2 id="confirmTitle">Are you sure?</h2>
+      <p id="confirmMessage" class="muted"></p>
+    </div>
+    <div class="modal-foot center">
+      <button type="button" class="btn btn-ghost" id="confirmCancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Focus mode / Pomodoro overlay ================= -->
+<div class="focus-overlay" id="focusOverlay" hidden>
+  <button class="icon-btn focus-close" id="focusClose" type="button" aria-label="Close focus mode" title="Close (Esc)"><i class="fa-solid fa-xmark"></i></button>
+  <div class="focus-inner">
+    <p class="eyebrow">Focus mode</p>
+    <div class="focus-tabs" id="focusTabs" role="tablist">
+      <button type="button" data-mode="focus" class="active">Focus</button>
+      <button type="button" data-mode="short">Short break</button>
+      <button type="button" data-mode="long">Long break</button>
+    </div>
+
+    <div class="timer-ring">
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <circle class="ring-bg" cx="120" cy="120" r="106"></circle>
+        <circle class="ring-fg" id="focusRing" cx="120" cy="120" r="106"></circle>
+      </svg>
+      <div class="timer-text">
+        <div class="timer-time" id="focusTime">25:00</div>
+        <div class="timer-label" id="focusLabel">Ready to focus</div>
+      </div>
+    </div>
+
+    <div class="focus-controls">
+      <button type="button" class="icon-btn lg" id="focusReset" title="Reset timer" aria-label="Reset timer"><i class="fa-solid fa-rotate-left"></i></button>
+      <button type="button" class="btn btn-primary btn-lg" id="focusToggle"><i class="fa-solid fa-play"></i> <span>Start</span></button>
+      <button type="button" class="icon-btn lg" id="focusSkip" title="Skip to next session" aria-label="Skip to next session"><i class="fa-solid fa-forward-step"></i></button>
+    </div>
+
+    <div class="focus-task">
+      <label for="focusTaskSelect">I'm working on</label>
+      <select id="focusTaskSelect"><option value="">No task selected</option></select>
+      <div class="focus-current" id="focusCurrent" hidden></div>
+    </div>
+
+    <p class="focus-stats"><b id="focusPomos">0</b> sessions · <b id="focusMins">0</b> min focused today</p>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script>window.SMARTTASK = {{ boot|tojson }};</script>
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/focus.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reminders.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='js/pages.js') }}"></script>
+<script>SmartTask.start();</script>
+</body>
+</html>

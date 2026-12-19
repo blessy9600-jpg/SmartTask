@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="empty-state big">
+  <div class="empty-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+  <h2>{{ code }} · {{ title }}</h2>
+  <p class="muted">{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('page_dashboard') }}"><i class="fa-solid fa-house"></i> Back to Dashboard</a>
+</section>
+{% endblock %}

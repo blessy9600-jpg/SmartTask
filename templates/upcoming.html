@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h2>Upcoming Tasks</h2>
+    <p class="muted">Everything scheduled after today, grouped by date.</p>
+  </div>
+</section>
+
+<section class="task-page" id="taskPage"
+         data-view="upcoming"
+         data-filters="search,priority,category,sort"
+         data-group="due"
+         data-quick="{}"
+         data-empty-icon="fa-clock"
+         data-empty-title="Nothing coming up"
+         data-empty-text="You have no tasks scheduled after today. Enjoy the free time or plan something new."></section>
+{% endblock %}

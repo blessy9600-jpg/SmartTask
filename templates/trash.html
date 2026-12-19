@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h2>Recently Deleted</h2>
+    <p class="muted">Deleted tasks stay here for 30 days. Restore them or delete them for good.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-danger-soft" type="button" id="emptyTrashBtn"><i class="fa-solid fa-trash-can-arrow-up"></i> Empty trash</button>
+  </div>
+</section>
+
+<section id="trashList" class="task-list">
+  <div class="skeleton-list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h2>My Tasks</h2>
+    <p class="muted">Search, filter and sort every task in one place.</p>
+  </div>
+</section>
+
+<section class="task-page" id="taskPage"
+         data-view="all"
+         data-filters="search,status,priority,category,date,sort"
+         data-default-status="pending"
+         data-quick="{}"
+         data-empty-icon="fa-clipboard-list"
+         data-empty-title="No tasks found"
+         data-empty-text="Try changing your filters, or add a new task to get started."></section>
+{% endblock %}

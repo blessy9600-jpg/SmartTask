@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h2 id="myDayHeading">My Day</h2>
+    <p class="muted">Focus on what matters today. Tasks due today appear here automatically.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-soft" type="button" id="myDayFocusBtn"><i class="fa-solid fa-stopwatch"></i> Start focus session</button>
+  </div>
+</section>
+
+<div class="day-progress card" id="dayProgress">
+  <div class="day-progress-text"><b id="dayProgressLabel">0 of 0 done</b><span class="muted" id="dayProgressSub"></span></div>
+  <div class="progress"><span id="dayProgressBar" style="width:0%"></span></div>
+</div>
+
+<section class="task-page" id="taskPage"
+         data-view="myday"
+         data-filters="search,priority,sort"
+         data-default-status=""
+         data-quick='{"in_my_day": true}'
+         data-empty-icon="fa-sun"
+         data-empty-title="Your day is clear"
+         data-empty-text="Add tasks to My Day with the sun button, or create a new one above."></section>
+
+<section class="card suggest-card" id="suggestCard" hidden>
+  <div class="card-head">
+    <div>
+      <h3><i class="fa-regular fa-lightbulb"></i> Suggestions</h3>
+      <p class="muted small">Overdue and high-priority tasks you may want to add to My Day.</p>
+    </div>
+  </div>
+  <div id="suggestList" class="task-list"></div>
+</section>
+{% endblock %}

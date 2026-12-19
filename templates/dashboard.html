@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow" id="heroDate">&nbsp;</p>
+    <h2 id="heroGreeting">Welcome back, {{ prefs.user_name }}</h2>
+    <p id="heroSub">Here is a snapshot of your productivity.</p>
+  </div>
+  <form class="quick-add on-gradient" data-quick-add data-defaults="{}" autocomplete="off">
+    <i class="fa-solid fa-bolt"></i>
+    <input type="text" maxlength="200" placeholder='Quick add: "Submit report tomorrow 5pm !high #work"' aria-label="Quick add task">
+    <button class="btn btn-light btn-sm" type="submit">Add</button>
+    <div class="quick-preview" hidden></div>
+  </form>
+</section>
+
+<section class="stat-grid" id="statGrid">
+  <div class="skeleton stat"></div><div class="skeleton stat"></div><div class="skeleton stat"></div>
+  <div class="skeleton stat"></div><div class="skeleton stat"></div><div class="skeleton stat"></div>
+</section>
+
+<section class="grid-12">
+  <div class="card col-8">
+    <div class="card-head">
+      <div><h3>Weekly productivity</h3><p class="muted small">Tasks completed and minutes of focus over the last 7 days</p></div>
+    </div>
+    <div class="chart-box"><canvas id="weeklyChart" aria-label="Weekly productivity chart" role="img"></canvas></div>
+  </div>
+
+  <div class="card col-4" id="goalCard">
+    <div class="card-head"><div><h3>Daily goal</h3><p class="muted small">Today's productivity overview</p></div>
+      <button class="icon-btn sm" id="goalEditBtn" type="button" title="Change daily goal" aria-label="Change daily goal"><i class="fa-solid fa-pen"></i></button></div>
+    <div class="goal-body">
+      <div class="ring" id="goalRing" style="--p:0">
+        <div class="ring-inner"><b id="goalDone">0</b><span id="goalOf">of 5 tasks</span></div>
+      </div>
+      <form class="goal-edit" id="goalForm" hidden>
+        <label for="goalInput" class="small muted">Tasks per day</label>
+        <div class="goal-edit-row">
+          <input type="number" id="goalInput" min="1" max="50" value="5">
+          <button class="btn btn-primary btn-sm" type="submit">Save</button>
+        </div>
+      </form>
+      <div class="mini-stats">
+        <div><i class="fa-solid fa-fire streak-ico"></i><b id="streakNow">0</b><span>day streak</span></div>
+        <div><i class="fa-solid fa-stopwatch"></i><b id="focusToday">0</b><span>min focused</span></div>
+        <div><i class="fa-solid fa-trophy"></i><b id="streakBest">0</b><span>best streak</span></div>
+      </div>
+      <p class="muted small center" id="goalHint"></p>
+    </div>
+  </div>
+</section>
+
+<section class="grid-12">
+  <div class="card col-6">
+    <div class="card-head"><div><h3>Today's tasks</h3><p class="muted small">Due today or added to My Day</p></div><a class="link" href="{{ url_for('page_myday') }}">Open My Day <i class="fa-solid fa-arrow-right"></i></a></div>
+    <div id="todayList" class="task-list compact"></div>
+  </div>
+  <div class="card col-6">
+    <div class="card-head"><div><h3>Recently added</h3><p class="muted small">Your latest five tasks</p></div><a class="link" href="{{ url_for('page_tasks') }}">All tasks <i class="fa-solid fa-arrow-right"></i></a></div>
+    <div id="recentList" class="task-list compact"></div>
+  </div>
+</section>
+
+<section class="grid-12">
+  <div class="card col-5 pomodoro-card">
+    <div class="card-head"><div><h3>Focus timer</h3><p class="muted small">Pomodoro technique</p></div>
+      <span class="badge badge-soft" id="dashModeLabel">Focus</span></div>
+    <div class="dash-timer">
+      <div class="dash-time" id="dashTime">25:00</div>
+      <div class="progress thin"><span id="dashBar" style="width:0%"></span></div>
+      <div class="dash-controls">
+        <button class="btn btn-primary" type="button" id="dashToggle"><i class="fa-solid fa-play"></i> <span>Start</span></button>
+        <button class="btn btn-soft" type="button" id="dashReset"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+        <button class="btn btn-ghost" type="button" id="dashOpenFocus"><i class="fa-solid fa-expand"></i> Focus mode</button>
+      </div>
+    </div>
+  </div>
+  <div class="card col-7">
+    <div class="card-head"><div><h3>Up next</h3><p class="muted small">Your nearest deadlines</p></div><a class="link" href="{{ url_for('page_upcoming') }}">Upcoming <i class="fa-solid fa-arrow-right"></i></a></div>
+    <div id="upNextList" class="task-list compact"></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h2>Calendar</h2>
+    <p class="muted">See tasks on their due dates. Click a day to view it, or use <b>+</b> to add a task.</p>
+  </div>
+  <div class="page-actions">
+    <div class="segmented seg-tabs" id="calViews" role="tablist" aria-label="Calendar view">
+      <button type="button" data-view="month" class="active">Month</button>
+      <button type="button" data-view="week">Week</button>
+      <button type="button" data-view="day">Day</button>
+    </div>
+  </div>
+</section>
+
+<section class="cal-layout" id="calLayout">
+  <div class="card cal-card">
+    <div class="cal-toolbar">
+      <div class="cal-nav">
+        <button class="icon-btn" id="calPrev" type="button" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="icon-btn" id="calNext" type="button" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+        <button class="btn btn-soft btn-sm" id="calToday" type="button">Today</button>
+      </div>
+      <h3 id="calTitle">Calendar</h3>
+      <button class="btn btn-primary btn-sm" id="calAddMain" type="button"><i class="fa-solid fa-plus"></i> <span class="btn-text">Add task</span></button>
+    </div>
+    <div id="calGrid" class="cal-grid-wrap"></div>
+  </div>
+
+  <aside class="card cal-panel" id="calPanel">
+    <div class="card-head">
+      <div>
+        <h3 id="calPanelTitle">Selected day</h3>
+        <p class="muted small" id="calPanelSub"></p>
+      </div>
+      <button class="btn btn-primary btn-sm" id="calPanelAdd" type="button"><i class="fa-solid fa-plus"></i> Add</button>
+    </div>
+    <div id="calPanelList" class="task-list compact"></div>
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+{% endblock %}

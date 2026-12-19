@@ -134,8 +134,8 @@ python --version
 (On macOS/Linux you may need `python3 --version`.) If Python is missing, download it from <https://www.python.org/downloads/> and tick **"Add Python to PATH"** while installing.
 
 ### 1. Open the project in VS Code
-1. Extract the ZIP file.
-2. In VS Code choose **File → Open Folder…** and select the `SmartTask` folder.
+1. Get the project onto your computer, for example with `git clone <repository-url>`, then go into the project folder.
+2. In VS Code choose **File → Open Folder…** and select the project folder.
 3. Open the built-in terminal: **Terminal → New Terminal**.
 
 ### 2. (Recommended) Create a virtual environment
